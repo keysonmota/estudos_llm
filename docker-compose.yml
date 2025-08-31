@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    security_opt:
+      - seccomp=unconfined
+    ulimits:
+      nproc: 65535
+      nofile: 65535
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./ollama_data:/root/.ollama
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    security_opt:
+      - seccomp=unconfined
+    ulimits:
+      nproc: 65535
+      nofile: 65535
+    environment:
+      - OPENBLAS_NUM_THREADS=1
+    container_name: open-webui
+    ports:
+      - "3000:8080"
+    volumes:
+      - ./open-webui_data:/app/backend/data
+    environment:
+      - OLLAMA_API_BASE_URL=http://ollama:11434
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - ADMIN_USER_EMAIL=admin@admin.com
+      - ADMIN_USER_PASSWORD=admin
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
